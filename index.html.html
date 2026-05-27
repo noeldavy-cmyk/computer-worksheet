@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Parts of a Computer — Interactive Worksheet</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: #f0f4ff;
+    color: #1a1a2e;
+    min-height: 100vh;
+    padding: 0;
+  }
+
+  .header {
+    background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+    color: white;
+    padding: 2rem 2rem 1.5rem;
+    text-align: center;
+  }
+  .header h1 { font-size: 2rem; font-weight: 800; letter-spacing: -0.5px; margin-bottom: 4px; }
+  .header p { font-size: 1rem; opacity: 0.85; }
+
+  .name-bar {
+    background: white;
+    border-bottom: 2px solid #e5e7eb;
+    padding: 1rem 2rem;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .name-bar label { font-weight: 700; font-size: 15px; color: #374151; white-space: nowrap; }
+  .name-bar input {
+    border: 2px solid #d1d5db;
+    border-radius: 10px;
+    padding: 8px 14px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 15px;
+    width: 260px;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  .name-bar input:focus { border-color: #4f46e5; }
+  .name-warn { font-size: 13px; color: #ef4444; display: none; }
+
+  .tabs {
+    display: flex;
+    gap: 0;
+    background: white;
+    border-bottom: 2px solid #e5e7eb;
+    padding: 0 1.5rem;
+    overflow-x: auto;
+  }
+  .tab-btn {
+    background: none;
+    border: none;
+    border-bottom: 3px solid transparent;
+    padding: 14px 20px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    color: #6b7280;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.15s;
+    margin-bottom: -2px;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .tab-btn:hover { color: #4f46e5; }
+  .tab-btn.active { color: #4f46e5; border-bottom-color: #4f46e5; }
+  .tab-btn .tab-icon { font-size: 18px; }
+
+  .content { padding: 1.5rem 2rem; max-width: 860px; margin: 0 auto; }
+
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  /* EXPLORE */
+  .section-label {
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #9ca3af;
+    margin-bottom: 14px;
+  }
+  .parts-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+    gap: 10px;
+    margin-bottom: 1.5rem;
+  }
+  .part-card {
+    background: white;
+    border: 2px solid #e5e7eb;
+    border-radius: 14px;
+    padding: 16px 10px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.15s;
+    user-select: none;
+  }
+  .part-card:hover { border-color: #a5b4fc; transform: translateY(-2px); box-shadow: 0 4px 12px rgba(79,70,229,0.1); }
+  .part-card.selected { border-color: #4f46e5; background: #eef2ff; }
+  .part-card .p-icon { font-size: 32px; margin-bottom: 8px; display: block; }
+  .part-card .p-name { font-size: 13px; font-weight: 700; color: #1f2937; }
+  .part-card .p-hint { font-size: 11px; color: #9ca3af; margin-top: 3px; }
+
+  .detail-box {
+    background: white;
+    border: 2px solid #c7d2fe;
+    border-radius: 16px;
+    padding: 1.25rem 1.5rem;
+    margin-bottom: 1.5rem;
+    display: none;
+    animation: fadeIn 0.2s ease;
+  }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+  .detail-box .d-name { font-size: 17px; font-weight: 800; color: #4f46e5; margin-bottom: 6px; }
+  .detail-box .d-desc { font-size: 15px; color: #374151; line-height: 1.7; margin-bottom: 10px; }
+  .detail-box .d-fun { font-size: 13px; color: #7c3aed; font-style: italic; background: #f5f3ff; border-radius: 8px; padding: 8px 12px; }
+
+  /* QUIZ */
+  .score-bar {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    background: white;
+    border: 2px solid #e5e7eb;
+    border-radius: 14px;
+    padding: 12px 18px;
+    margin-bottom: 1.25rem;
+  }
+  .score-num { font-size: 22px; font-weight: 800; color: #4f46e5; }
+  .score-lbl { font-size: 14px; color: #6b7280; font-weight: 600; }
+  .q-block {
+    background: white;
+    border: 2px solid #e5e7eb;
+    border-radius: 14px;
+    padding: 1rem 1.25rem;
+    margin-bottom: 10px;
+    transition: border-color 0.15s;
+  }
+  .q-block.answered { border-color: #d1fae5; }
+  .q-block.answered-wrong { border-color: #fee2e2; }
+  .q-text { font-size: 15px; font-weight: 700; color: #1f2937; margin-bottom: 10px; }
+  .opts { display: flex; flex-wrap: wrap; gap: 8px; }
+  .opt-btn {
+    background: #f9fafb;
+    border: 2px solid #e5e7eb;
+    border-radius: 10px;
+    padding: 8px 16px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    color: #374151;
+    cursor: pointer;
+    transition: all 0.12s;
+  }
+  .opt-btn:hover:not(.locked) { border-color: #a5b4fc; background: #eef2ff; color: #4f46e5; }
+  .opt-btn.correct { background: #d1fae5; border-color: #34d399; color: #065f46; }
+  .opt-btn.wrong { background: #fee2e2; border-color: #f87171; color: #991b1b; }
+  .opt-btn.locked { cursor: default; }
+  .q-fb { font-size: 13px; margin-top: 8px; min-height: 18px; font-weight: 600; }
+  .q-fb.ok { color: #059669; }
+  .q-fb.no { color: #dc2626; }
+
+  /* MATCH */
+  .chip-pool {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    min-height: 50px;
+    background: white;
+    border: 2px dashed #c7d2fe;
+    border-radius: 14px;
+    padding: 12px;
+    margin-bottom: 1.25rem;
+  }
+  .drag-chip {
+    background: #eef2ff;
+    border: 2px solid #a5b4fc;
+    border-radius: 10px;
+    padding: 7px 14px;
+    font-size: 14px;
+    font-weight: 700;
+    color: #3730a3;
+    cursor: grab;
+    transition: all 0.12s;
+    user-select: none;
+  }
+  .drag-chip:hover { background: #e0e7ff; transform: translateY(-1px); }
+  .drop-zone-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 8px;
+    background: white;
+    border: 2px solid #e5e7eb;
+    border-radius: 12px;
+    padding: 10px 14px;
+  }
+  .drop-clue { flex: 1; font-size: 14px; color: #374151; font-weight: 600; }
+  .drop-box {
+    min-width: 130px;
+    min-height: 36px;
+    border: 2px dashed #d1d5db;
+    border-radius: 10px;
+    background: #f9fafb;
+    padding: 6px 12px;
+    font-size: 14px;
+    font-weight: 700;
+    color: #9ca3af;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.12s;
+  }
+  .drop-box.has-chip { background: #eef2ff; border-color: #818cf8; color: #3730a3; border-style: solid; }
+  .drop-box.correct-match { background: #d1fae5; border-color: #34d399; color: #065f46; border-style: solid; }
+  .drop-box.wrong-match { background: #fee2e2; border-color: #f87171; color: #991b1b; border-style: solid; }
+  .drop-box.drag-over { background: #e0e7ff; border-color: #4f46e5; }
+
+  /* BUTTONS */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    background: #4f46e5;
+    color: white;
+    border: none;
+    border-radius: 10px;
+    padding: 10px 20px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s;
+    margin-top: 10px;
+  }
+  .btn:hover { background: #4338ca; transform: translateY(-1px); }
+  .btn:active { transform: scale(0.98); }
+  .btn.secondary {
+    background: white;
+    color: #4f46e5;
+    border: 2px solid #c7d2fe;
+  }
+  .btn.secondary:hover { background: #eef2ff; }
+  .btn.success { background: #059669; }
+  .btn.success:hover { background: #047857; }
+  .btn-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
+
+  /* SUBMIT SECTION */
+  .submit-box {
+    background: white;
+    border: 2px solid #c7d2fe;
+    border-radius: 16px;
+    padding: 1.5rem;
+    margin-top: 2rem;
+    text-align: center;
+  }
+  .submit-box h3 { font-size: 18px; font-weight: 800; color: #1f2937; margin-bottom: 6px; }
+  .submit-box p { font-size: 14px; color: #6b7280; margin-bottom: 1rem; }
+  .score-summary {
+    display: flex;
+    justify-content: center;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-bottom: 1.25rem;
+  }
+  .score-pill {
+    background: #eef2ff;
+    border: 2px solid #c7d2fe;
+    border-radius: 12px;
+    padding: 10px 20px;
+    text-align: center;
+  }
+  .score-pill .sp-val { font-size: 22px; font-weight: 800; color: #4f46e5; }
+  .score-pill .sp-lbl { font-size: 12px; color: #6b7280; font-weight: 600; }
+
+  /* RESULTS */
+  .star-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: white;
+    border: 2px solid #e5e7eb;
+    border-radius: 12px;
+    padding: 12px 16px;
+    margin-bottom: 10px;
+  }
+  .star-icon { font-size: 24px; }
+  .star-name { font-size: 15px; font-weight: 700; color: #1f2937; flex: 1; }
+  .star-status { font-size: 13px; font-weight: 600; }
+  .star-status.done { color: #059669; }
+  .star-status.todo { color: #9ca3af; }
+  .well-done { text-align: center; padding: 1.5rem; margin-bottom: 1.5rem; }
+  .well-done .wd-emoji { font-size: 48px; margin-bottom: 10px; }
+  .well-done .wd-title { font-size: 22px; font-weight: 800; color: #1f2937; margin-bottom: 6px; }
+  .well-done .wd-sub { font-size: 15px; color: #6b7280; }
+
+  .match-fb { font-size: 14px; font-weight: 700; margin-top: 10px; min-height: 20px; }
+  .match-fb.ok { color: #059669; }
+  .match-fb.no { color: #dc2626; }
+
+  /* SUBMITTED STATE */
+  .submitted-msg {
+    background: #d1fae5;
+    border: 2px solid #34d399;
+    border-radius: 16px;
+    padding: 1.5rem;
+    text-align: center;
+    margin-top: 1.5rem;
+    display: none;
+  }
+  .submitted-msg .sm-emoji { font-size: 40px; margin-bottom: 10px; }
+  .submitted-msg h3 { font-size: 18px; font-weight: 800; color: #065f46; margin-bottom: 6px; }
+  .submitted-msg p { font-size: 14px; color: #047857; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>🖥️ Parts of a Computer</h1>
+  <p>An interactive worksheet — explore, quiz yourself, and match the parts!</p>
+</div>
+
+<div class="name-bar">
+  <label for="student-name">👤 Your name:</label>
+  <input type="text" id="student-name" placeholder="Type your name here..." autocomplete="off">
+  <span class="name-warn" id="name-warn">⚠️ Please enter your name before submitting!</span>
+</div>
+
+<div class="tabs">
+  <button class="tab-btn active" onclick="showTab('explore')"><span class="tab-icon">🔍</span> Explore</button>
+  <button class="tab-btn" onclick="showTab('quiz')"><span class="tab-icon">❓</span> Quiz</button>
+  <button class="tab-btn" onclick="showTab('match')"><span class="tab-icon">🔀</span> Match it</button>
+  <button class="tab-btn" onclick="showTab('results')"><span class="tab-icon">⭐</span> My stars</button>
+</div>
+
+<div class="content">
+
+  <!-- EXPLORE -->
+  <div class="tab-panel active" id="tab-explore">
+    <p class="section-label">Tap a part to learn about it</p>
+    <div class="parts-grid" id="parts-grid"></div>
+    <div class="detail-box" id="detail-box">
+      <div class="d-name" id="d-name"></div>
+      <div class="d-desc" id="d-desc"></div>
+      <div class="d-fun" id="d-fun"></div>
+    </div>
+    <button class="btn" onclick="showTab('quiz')">Ready for the quiz? →</button>
+  </div>
+
+  <!-- QUIZ -->
+  <div class="tab-panel" id="tab-quiz">
+    <div class="score-bar">
+      <span class="score-num" id="q-score">0</span>
+      <span class="score-lbl">/ <span id="q-total">8</span> correct</span>
+      <span style="flex:1"></span>
+      <span id="q-stars-display" style="font-size:20px;"></span>
+    </div>
+    <div id="quiz-container"></div>
+    <div class="btn-row">
+      <button class="btn secondary" onclick="resetQuiz()">↺ Try again</button>
+      <button class="btn" onclick="showTab('match')">Next: Match it →</button>
+    </div>
+  </div>
+
+  <!-- MATCH -->
+  <div class="tab-panel" id="tab-match">
+    <p class="section-label">Drag each word to the correct description</p>
+    <div class="chip-pool" id="chip-pool"></div>
+    <div id="drop-zones"></div>
+    <div class="match-fb" id="match-fb"></div>
+    <div class="btn-row">
+      <button class="btn" onclick="checkMatch()">✓ Check answers</button>
+      <button class="btn secondary" onclick="resetMatch()">↺ Reset</button>
+      <button class="btn" onclick="showTab('results')">See my stars →</button>
+    </div>
+  </div>
+
+  <!-- RESULTS / SUBMIT -->
+  <div class="tab-panel" id="tab-results">
+    <div class="well-done" id="well-done-area"></div>
+    <div id="star-rows"></div>
+
+    <div class="submit-box" id="submit-box">
+      <h3>📤 Submit your scores to your teacher</h3>
+      <p>When you're done, click the button below to send your results!</p>
+      <div class="score-summary" id="score-summary"></div>
+      <button class="btn success" id="submit-btn" onclick="submitToForm()">✅ Submit to teacher</button>
+    </div>
+
+    <div class="submitted-msg" id="submitted-msg">
+      <div class="sm-emoji">🎉</div>
+      <h3>Submitted successfully!</h3>
+      <p>Your teacher can now see your scores. Great job!</p>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ── PASTE YOUR APPS SCRIPT WEB APP URL HERE ──────────────────────────────────
+// After following the setup steps, replace the URL below with your deployed
+// Apps Script Web App URL (it will look like https://script.google.com/macros/s/...)
+const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwWuX8ReaezoArYcxuEaPx4yGoUjKHkiIugVODs6EB1EjMkMVIN1tqVMPGiqnwzIPoM/exec';
+// ─────────────────────────────────────────────────────────────────────────────
+
+const parts = [
+  { id:'monitor',   icon:'🖥️',  name:'Monitor',    short:'The screen',         desc:'The monitor is the screen you look at. It shows you everything happening on the computer — websites, games, pictures, and more!', fun:'Fun fact: early monitors were only black and white. Colour monitors became popular in the 1980s.' },
+  { id:'keyboard',  icon:'⌨️',  name:'Keyboard',   short:'For typing',         desc:'The keyboard lets you type letters, numbers, and symbols. It also has special keys like Enter, Space, and arrow keys to help you navigate.', fun:'Fun fact: the QWERTY keyboard layout was invented in the 1870s for typewriters!' },
+  { id:'mouse',     icon:'🖱️',  name:'Mouse',      short:'For clicking',       desc:'The mouse is a pointing device. You move it around to control the cursor on screen, and click the buttons to open things or make selections.', fun:'Fun fact: the computer mouse was invented in 1964 by Douglas Engelbart.' },
+  { id:'cpu',       icon:'🧠',  name:'CPU',        short:'The brain',          desc:'The CPU (Central Processing Unit) is the brain of the computer. It processes all the instructions and makes sure everything runs properly.', fun:'Fun fact: modern CPUs can perform billions of calculations every single second!' },
+  { id:'ram',       icon:'💾',  name:'RAM',        short:'Short-term memory',  desc:'RAM (Random Access Memory) is the computer\'s short-term memory. It temporarily stores the information the CPU is currently using so it can be accessed quickly.', fun:'Fun fact: when you turn off your computer, everything stored in RAM is lost!' },
+  { id:'harddrive', icon:'📀',  name:'Hard drive', short:'Saves your files',   desc:'The hard drive (or SSD) is where all your files, programs, and the operating system are permanently stored, even when the computer is off.', fun:'Fun fact: modern solid-state drives (SSDs) have no moving parts and are much faster than old hard drives.' },
+  { id:'speaker',   icon:'🔊',  name:'Speakers',   short:'Makes sound',        desc:'Speakers produce the sounds you hear from your computer — music, game effects, video sounds, and alerts!', fun:'Fun fact: some computers have speakers built right into the monitor.' },
+  { id:'webcam',    icon:'📷',  name:'Webcam',     short:'Takes video',        desc:'A webcam is a small camera connected to or built into the computer. It lets you video chat with friends and family!', fun:'Fun fact: webcams became very popular during the 2020 pandemic for online school and video calls.' },
+];
+
+const quizQs = [
+  { q:'Which part is called the "brain" of the computer?',          opts:['Monitor','CPU','Keyboard','Hard drive'],              ans:'CPU' },
+  { q:'What do you use to type letters and numbers?',                opts:['Mouse','Monitor','Keyboard','Webcam'],                ans:'Keyboard' },
+  { q:'Where are your files and photos saved permanently?',          opts:['RAM','CPU','Monitor','Hard drive'],                   ans:'Hard drive' },
+  { q:'Which part shows you the picture on your computer?',          opts:['Speaker','Webcam','Monitor','RAM'],                   ans:'Monitor' },
+  { q:'RAM is the computer\'s _____ memory.',                        opts:['permanent','short-term','backup','secret'],           ans:'short-term' },
+  { q:'What part takes video so you can do video calls?',            opts:['Mouse','Speaker','CPU','Webcam'],                     ans:'Webcam' },
+  { q:'What do you use to click on things on the screen?',           opts:['Keyboard','Mouse','Monitor','RAM'],                   ans:'Mouse' },
+  { q:'What does CPU stand for?',                                    opts:['Computer Power Unit','Central Processing Unit','Cool Purple Unit','Computer Print Utility'], ans:'Central Processing Unit' },
+];
+
+const matchPairs = [
+  { term:'Monitor',    clue:'The screen that shows you everything happening on the computer.' },
+  { term:'RAM',        clue:'Temporary memory the CPU uses while the computer is running.' },
+  { term:'CPU',        clue:'The brain of the computer — processes all instructions.' },
+  { term:'Hard drive', clue:'Permanently stores your files, photos, and programs.' },
+  { term:'Keyboard',   clue:'Has letters and numbers for typing.' },
+  { term:'Mouse',      clue:'A pointing device used to click and navigate the screen.' },
+];
+
+let state = { quizCorrect: 0, quizAnswered: {}, matchCorrect: 0, matchChecked: false, exploreVisited: false, submitted: false };
+let draggedChip = null;
+
+/* ── TABS ── */
+function showTab(t) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + t).classList.add('active');
+  ['explore','quiz','match','results'].forEach((n,i) => {
+    if (n === t) document.querySelectorAll('.tab-btn')[i].classList.add('active');
+  });
+  if (t === 'results') renderResults();
+}
+
+/* ── EXPLORE ── */
+function buildExplore() {
+  const grid = document.getElementById('parts-grid');
+  parts.forEach(p => {
+    const card = document.createElement('div');
+    card.className = 'part-card';
+    card.id = 'card-' + p.id;
+    card.innerHTML = `<span class="p-icon">${p.icon}</span><div class="p-name">${p.name}</div><div class="p-hint">${p.short}</div>`;
+    card.onclick = () => selectPart(p.id);
+    grid.appendChild(card);
+  });
+}
+
+function selectPart(id) {
+  document.querySelectorAll('.part-card').forEach(c => c.classList.remove('selected'));
+  document.getElementById('card-' + id).classList.add('selected');
+  const p = parts.find(x => x.id === id);
+  document.getElementById('d-name').textContent = p.icon + ' ' + p.name + ' — ' + p.short;
+  document.getElementById('d-desc').textContent = p.desc;
+  document.getElementById('d-fun').textContent = p.fun;
+  document.getElementById('detail-box').style.display = 'block';
+  state.exploreVisited = true;
+}
+
+/* ── QUIZ ── */
+function buildQuiz() {
+  const container = document.getElementById('quiz-container');
+  container.innerHTML = '';
+  document.getElementById('q-total').textContent = quizQs.length;
+  quizQs.forEach((q, i) => {
+    const block = document.createElement('div');
+    block.className = 'q-block';
+    block.id = 'qb-' + i;
+    const optsHtml = q.opts.map(o =>
+      `<button class="opt-btn" onclick="answerQ(${i},'${o.replace(/'/g,"\\'")}','${q.ans.replace(/'/g,"\\'")}')"> ${o}</button>`
+    ).join('');
+    block.innerHTML = `<div class="q-text">${i+1}. ${q.q}</div><div class="opts">${optsHtml}</div><div class="q-fb" id="qfb-${i}"></div>`;
+    container.appendChild(block);
+  });
+}
+
+function answerQ(i, ans, correct) {
+  if (state.quizAnswered[i]) return;
+  state.quizAnswered[i] = ans;
+  const btns = document.querySelectorAll(`#qb-${i} .opt-btn`);
+  btns.forEach(b => {
+    b.classList.add('locked');
+    const bText = b.textContent.trim();
+    if (bText === correct) b.classList.add('correct');
+    else if (bText === ans && ans !== correct) b.classList.add('wrong');
+  });
+  const fb = document.getElementById('qfb-' + i);
+  if (ans === correct) {
+    state.quizCorrect++;
+    fb.textContent = '✓ Correct! Well done!';
+    fb.className = 'q-fb ok';
+    document.getElementById('qb-' + i).classList.add('answered');
+  } else {
+    fb.textContent = '✗ Not quite — the answer was: ' + correct;
+    fb.className = 'q-fb no';
+    document.getElementById('qb-' + i).classList.add('answered-wrong');
+  }
+  document.getElementById('q-score').textContent = state.quizCorrect;
+  const pct = state.quizCorrect / quizQs.length;
+  const starsEl = document.getElementById('q-stars-display');
+  starsEl.textContent = pct === 1 ? '⭐⭐⭐' : pct >= 0.75 ? '⭐⭐' : pct >= 0.5 ? '⭐' : '';
+}
+
+function resetQuiz() {
+  state.quizCorrect = 0;
+  state.quizAnswered = {};
+  document.getElementById('q-score').textContent = 0;
+  document.getElementById('q-stars-display').textContent = '';
+  buildQuiz();
+}
+
+/* ── MATCH ── */
+function buildMatch() {
+  const pool = document.getElementById('chip-pool');
+  const zones = document.getElementById('drop-zones');
+  pool.innerHTML = '';
+  zones.innerHTML = '';
+  state.matchChecked = false;
+  state.matchCorrect = 0;
+  document.getElementById('match-fb').textContent = '';
+
+  const shuffled = [...matchPairs].sort(() => Math.random() - 0.5);
+  shuffled.forEach(p => {
+    const chip = document.createElement('div');
+    chip.className = 'drag-chip';
+    chip.textContent = p.term;
+    chip.draggable = true;
+    chip.addEventListener('dragstart', e => { draggedChip = chip; e.dataTransfer.setData('text', p.term); });
+    pool.appendChild(chip);
+  });
+
+  matchPairs.forEach(p => {
+    const row = document.createElement('div');
+    row.className = 'drop-zone-row';
+    const safeId = 'drop-' + p.term.replace(/\s+/g,'_');
+    row.innerHTML = `<div class="drop-clue">${p.clue}</div><div class="drop-box" id="${safeId}" data-answer="${p.term}">Drop here</div>`;
+    const box = row.querySelector('.drop-box');
+    box.addEventListener('dragover', e => { e.preventDefault(); box.classList.add('drag-over'); });
+    box.addEventListener('dragleave', () => box.classList.remove('drag-over'));
+    box.addEventListener('drop', e => {
+      e.preventDefault();
+      box.classList.remove('drag-over');
+      const term = e.dataTransfer.getData('text');
+      if (box.dataset.filled && box.dataset.filled !== term) {
+        returnChipToPool(box.dataset.filled);
+      }
+      box.textContent = term;
+      box.classList.add('has-chip');
+      box.classList.remove('correct-match','wrong-match');
+      box.dataset.filled = term;
+      if (draggedChip && draggedChip.parentNode) draggedChip.remove();
+      draggedChip = null;
+    });
+    zones.appendChild(row);
+  });
+}
+
+function returnChipToPool(term) {
+  const chip = document.createElement('div');
+  chip.className = 'drag-chip';
+  chip.textContent = term;
+  chip.draggable = true;
+  chip.addEventListener('dragstart', e => { draggedChip = chip; e.dataTransfer.setData('text', term); });
+  document.getElementById('chip-pool').appendChild(chip);
+}
+
+function checkMatch() {
+  let correct = 0;
+  matchPairs.forEach(p => {
+    const safeId = 'drop-' + p.term.replace(/\s+/g,'_');
+    const box = document.getElementById(safeId);
+    if (box.dataset.filled === p.term) {
+      correct++;
+      box.classList.add('correct-match');
+      box.classList.remove('wrong-match','has-chip');
+    } else if (box.dataset.filled) {
+      box.classList.add('wrong-match');
+      box.classList.remove('correct-match','has-chip');
+    }
+  });
+  state.matchCorrect = correct;
+  state.matchChecked = true;
+  const fb = document.getElementById('match-fb');
+  if (correct === matchPairs.length) {
+    fb.textContent = '🎉 Perfect! All ' + matchPairs.length + ' correct!';
+    fb.className = 'match-fb ok';
+  } else {
+    fb.textContent = correct + ' out of ' + matchPairs.length + ' correct. Fix the red ones and try again!';
+    fb.className = 'match-fb no';
+  }
+}
+
+function resetMatch() { buildMatch(); }
+
+/* ── RESULTS ── */
+function renderResults() {
+  const quizPct = state.quizCorrect / quizQs.length;
+  const quizStar = quizPct >= 0.7;
+  const matchStar = state.matchChecked && state.matchCorrect === matchPairs.length;
+  const exploreStar = state.exploreVisited;
+  const total = (quizStar?1:0) + (matchStar?1:0) + (exploreStar?1:0);
+
+  const emojis = ['🌱','🌟','🏆','🎉'];
+  const msgs = ['Keep going — you can earn 3 stars!','Great start! Try the other activities.','Awesome work! One more star to go!','You mastered all the computer parts!'];
+
+  document.getElementById('well-done-area').innerHTML = `
+    <div class="wd-emoji">${emojis[total]}</div>
+    <div class="wd-title">${total === 3 ? 'All 3 stars earned!' : total + ' of 3 stars earned'}</div>
+    <div class="wd-sub">${msgs[total]}</div>
+  `;
+
+  const rows = [
+    { label:'Explore', earned: exploreStar, detail: exploreStar ? 'Visited!' : 'Tap a part to learn about it' },
+    { label:'Quiz', earned: quizStar, detail: quizStar ? `${state.quizCorrect}/${quizQs.length} correct` : `${state.quizCorrect}/${quizQs.length} — need 70% to earn star` },
+    { label:'Match it', earned: matchStar, detail: matchStar ? 'All matched!' : (state.matchChecked ? `${state.matchCorrect}/${matchPairs.length} matched` : 'Not checked yet') },
+  ];
+
+  document.getElementById('star-rows').innerHTML = rows.map(r => `
+    <div class="star-row">
+      <span class="star-icon">${r.earned ? '⭐' : '☆'}</span>
+      <span class="star-name">${r.label}</span>
+      <span class="star-status ${r.earned ? 'done' : 'todo'}">${r.detail}</span>
+    </div>
+  `).join('');
+
+  document.getElementById('score-summary').innerHTML = `
+    <div class="score-pill"><div class="sp-val">${state.quizCorrect}/${quizQs.length}</div><div class="sp-lbl">Quiz score</div></div>
+    <div class="score-pill"><div class="sp-val">${state.matchChecked ? state.matchCorrect : '—'}/${matchPairs.length}</div><div class="sp-lbl">Match score</div></div>
+    <div class="score-pill"><div class="sp-val">${total}/3</div><div class="sp-lbl">Stars earned</div></div>
+  `;
+
+  if (state.submitted) {
+    document.getElementById('submit-box').style.display = 'none';
+    document.getElementById('submitted-msg').style.display = 'block';
+  }
+}
+
+/* ── SUBMIT VIA APPS SCRIPT ── */
+async function submitToForm() {
+  const name = document.getElementById('student-name').value.trim();
+  if (!name) {
+    document.getElementById('name-warn').style.display = 'inline';
+    document.getElementById('student-name').focus();
+    return;
+  }
+  document.getElementById('name-warn').style.display = 'none';
+
+  if (APPS_SCRIPT_URL === 'YOUR_APPS_SCRIPT_URL_HERE') {
+    alert('⚠️ Setup not complete yet!\n\nPlease follow the Apps Script setup steps and paste your Web App URL into the HTML file.');
+    return;
+  }
+
+  const btn = document.getElementById('submit-btn');
+  btn.textContent = '⏳ Submitting...';
+  btn.disabled = true;
+
+  const quizScore = state.quizCorrect + '/' + quizQs.length;
+  const matchScore = (state.matchChecked ? state.matchCorrect : 0) + '/' + matchPairs.length;
+  const quizPct = state.quizCorrect / quizQs.length;
+  const matchStar = state.matchChecked && state.matchCorrect === matchPairs.length;
+  const total = ((quizPct >= 0.7)?1:0) + (matchStar?1:0) + (state.exploreVisited?1:0);
+
+  const payload = {
+    studentName: name,
+    quizScore:   quizScore,
+    matchScore:  matchScore,
+    starsEarned: total + ' out of 3',
+    timestamp:   new Date().toLocaleString()
+  };
+
+  try {
+    // Use URLSearchParams so no-cors POST works with Apps Script
+    const formData = new URLSearchParams();
+    Object.keys(payload).forEach(k => formData.append(k, payload[k]));
+
+    await fetch(APPS_SCRIPT_URL, {
+      method: 'POST',
+      mode: 'no-cors',
+      body: formData
+    });
+    state.submitted = true;
+    document.getElementById('submit-box').style.display = 'none';
+    document.getElementById('submitted-msg').style.display = 'block';
+  } catch (err) {
+    btn.textContent = '✅ Submit to teacher';
+    btn.disabled = false;
+    alert('Something went wrong. Please check your internet connection and try again.');
+  }
+}
+
+/* ── INIT ── */
+buildExplore();
+buildQuiz();
+buildMatch();
+</script>
+</body>
+</html>
